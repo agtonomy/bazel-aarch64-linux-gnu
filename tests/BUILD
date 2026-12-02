@@ -23,3 +23,15 @@ filegroup(
         "hello_cc.stripped",
     ],
 )
+
+# Fails analysis unless the resolved toolchain reports its compiler as "gcc". BCR modules
+# select on @rules_cc//cc/compiler:gcc (some with no default branch), so a toolchain that
+# reports any other name -- such as its archive's repo name -- breaks or silently
+# misconfigures them. Part of //:all, so every CI build checks it.
+filegroup(
+    name = "compiler_is_gcc",
+    srcs = select(
+        {"@rules_cc//cc/compiler:gcc": []},
+        no_match_error = "the resolved cc toolchain does not report compiler = \"gcc\"",
+    ),
+)

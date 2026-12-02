@@ -83,7 +83,6 @@ filegroup(
 
 cc_linux_gnu_config(
     name = "jp62_config",
-    gcc_repo = "ubuntu-22.04-arm64-cross",
     gcc_version = "11",
     host_system_name = "linux_x86_64",
     sysroot = ":gcc",
@@ -101,7 +100,6 @@ cc_linux_gnu_config(
 
 cc_linux_gnu_config(
     name = "jp512_config",
-    gcc_repo = "ubuntu-22.04-arm64-cross",
     gcc_version = "11",
     host_system_name = "linux_x86_64",
     sysroot = ":gcc",
@@ -239,7 +237,6 @@ filegroup(
 
 cc_linux_gnu_config(
     name = "aarch64_config",
-    gcc_repo = "ubuntu-22.04-aarch64-native",
     gcc_version = "11",
     host_system_name = "linux_aarch64",
     sysroot = ":gcc",
@@ -262,7 +259,6 @@ cc_linux_gnu_config(
 
 cc_linux_gnu_config(
     name = "jp512_config",
-    gcc_repo = "ubuntu-22.04-aarch64-native",
     gcc_version = "11",
     host_system_name = "linux_aarch64",
     sysroot = ":gcc",
@@ -353,7 +349,6 @@ filegroup(
 
 cc_linux_gnu_config(
     name = "x86_64_config",
-    gcc_repo = "ubuntu-22.04-x86_64-native",
     gcc_version = "11",
     host_system_name = "linux_x86_64",
     sysroot = ":gcc",
