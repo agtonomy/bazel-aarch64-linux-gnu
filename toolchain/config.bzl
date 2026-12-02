@@ -194,7 +194,9 @@ def _impl(ctx):
         target_system_name = ctx.attr.target_system_name,
         target_cpu = ctx.attr.target_cpu,  # target_cpu field is used to construct the _solib path
         target_libc = "gcc",
-        compiler = ctx.attr.gcc_repo,
+        # The compiler family, not the archive name: @rules_cc//cc/compiler:gcc matches on
+        # this value, and BCR modules select on it to pick gcc-specific flags and sources.
+        compiler = "gcc",
         abi_version = "gnu",
         abi_libc_version = ctx.attr.gcc_version,
         tool_paths = tool_paths,
@@ -218,12 +220,11 @@ cc_linux_gnu_config = rule(
         "host_system_name": attr.string(default = ""),
         "target_system_name": attr.string(default = "aarch64-linux-gnu"),
         "target_cpu": attr.string(default = "aarch64"),  # Used to construct _solib path
-        "sysroot": attr.label(mandatory = True),  # Anchor target used to locate the gcc_repo's on-disk path
+        "sysroot": attr.label(mandatory = True),  # Anchor target used to locate the gcc archive repo's on-disk path
         "include_paths": attr.string_list(default = []),  # Relative to sysroot's repo root
         "libc_headers": attr.label(),  # Anchor target used to locate the linux-libc repo's on-disk path
         "libc_include_paths": attr.string_list(default = []),  # Relative to libc_headers' repo root
         "wrapper_path": attr.string(default = ""),
-        "gcc_repo": attr.string(default = ""),
         "gcc_version": attr.string(default = ""),
     },
     provides = [CcToolchainConfigInfo],
