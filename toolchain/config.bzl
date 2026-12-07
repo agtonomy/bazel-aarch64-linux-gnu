@@ -17,7 +17,10 @@ def _repo_relative_isystem_flags(repo_target, paths):
     flags = []
     for path in paths:
         flags.append("-isystem")
-        flags.append(repo_root + "/" + path)
+
+        # Tools that read these flags find GCC's own header directory by its last path component, which a
+        # trailing slash leaves empty. rules_lint's clang-tidy aspect does, to move it behind clang's headers.
+        flags.append(repo_root + "/" + path.rstrip("/"))
     return flags
 
 def _impl(ctx):

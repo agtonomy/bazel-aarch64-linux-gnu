@@ -57,6 +57,11 @@ jobs:
             jetpack_512 'linux-libc-5.4.0-aarch64-cross/usr/aarch64-linux-gnu/include' \
             jetpack_62 'linux-libc-5.15.0-aarch64-cross/usr/aarch64-linux-gnu/include'
 
+      # See verify_include_flags.sh for why a trailing slash breaks tools that read these flags.
+      - name: Verify include flags
+        working-directory: tests
+        run: ./verify_include_flags.sh aarch64 jetpack_512 jetpack_62
+
       - name: Verify binaries (generic aarch64)
         working-directory: tests
         run: |
@@ -143,6 +148,11 @@ jobs:
         working-directory: tests
         run: ./verify_toolchain.sh '' 'wrappers/x86_64-linux-gnu-gcc'
 
+      # See verify_include_flags.sh for why a trailing slash breaks tools that read these flags.
+      - name: Verify include flags
+        working-directory: tests
+        run: ./verify_include_flags.sh ''
+
       - name: Verify binaries
         working-directory: tests
         run: |
@@ -193,6 +203,11 @@ jobs:
       - name: Verify toolchain selection
         working-directory: tests
         run: ./verify_toolchain.sh '' 'wrappers/aarch64-linux-gnu-gcc'
+
+      # See verify_include_flags.sh for why a trailing slash breaks tools that read these flags.
+      - name: Verify include flags
+        working-directory: tests
+        run: ./verify_include_flags.sh ''
 
       - name: Verify binaries
         working-directory: tests
