@@ -238,13 +238,15 @@ def _impl(ctx):
             opt_feature,
             dbg_feature,
             fastbuild_feature,
+            # Before toolchain_compiler_flags, so external repos' -isystem directories are searched
+            # before the sysroot's. After it, glibc's error.h shadows osqp's include/private/error.h.
+            external_include_paths_feature,
             toolchain_compiler_flags,
             toolchain_linker_flags,
             supports_pic_feature,  # Allows bazel to choose when to add -fPIC, needed for python bindings
             prefer_pic_for_opt_binaries_feature,
             supports_start_end_lib_feature,  # Faster builds by linking .o files rather than building static libraries
             unfiltered_compile_flags_feature,
-            external_include_paths_feature,
         ],
     )
 
