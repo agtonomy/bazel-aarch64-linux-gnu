@@ -128,6 +128,12 @@ def _impl(ctx):
     # Copied from the auto-configured @local_config_cc//:local toolchain, they're
     # intended to make C++ builds deterministic:
     unfiltered_compile_flags = [
+        # Without this, gcc writes canonicalized (symlink-resolved, absolute) paths for system
+        # headers into the .d files Bazel reads to check that every included header is a declared
+        # input. Headers reached through -isystem count as system headers, so this matters for the
+        # sysroot and libc includes above, and for every external repo once external_include_paths
+        # is enabled. The auto-configured toolchain adds it too.
+        "-fno-canonical-system-headers",
         "-Wno-builtin-macro-redefined",
         "-D__DATE__=\"redacted\"",
         "-D__TIMESTAMP__=\"redacted\"",
@@ -172,6 +178,34 @@ def _impl(ctx):
         ],
     )
 
+    # Opt-in (--features=external_include_paths): passes the include directories of external
+    # repos with -isystem rather than -I/-iquote, so warnings in third-party headers don't fail
+    # first-party compiles under -Werror. Mirrors the feature in rules_cc's
+    # unix_cc_toolchain_config.bzl; Bazel provides the external_include_paths variable.
+    external_include_paths_feature = feature(
+        name = "external_include_paths",
+        flag_sets = [
+            flag_set(
+                actions = [
+                    ACTION_NAMES.preprocess_assemble,
+                    ACTION_NAMES.linkstamp_compile,
+                    ACTION_NAMES.c_compile,
+                    ACTION_NAMES.cpp_compile,
+                    ACTION_NAMES.cpp_header_parsing,
+                    ACTION_NAMES.cpp_module_compile,
+                    ACTION_NAMES.clif_match,
+                ],
+                flag_groups = [
+                    flag_group(
+                        flags = ["-isystem", "%{external_include_paths}"],
+                        iterate_over = "external_include_paths",
+                        expand_if_available = "external_include_paths",
+                    ),
+                ],
+            ),
+        ],
+    )
+
     supports_pic_feature = feature(
         name = "supports_pic",
         enabled = True,
@@ -210,6 +244,7 @@ def _impl(ctx):
             prefer_pic_for_opt_binaries_feature,
             supports_start_end_lib_feature,  # Faster builds by linking .o files rather than building static libraries
             unfiltered_compile_flags_feature,
+            external_include_paths_feature,
         ],
     )
 
